@@ -91,12 +91,13 @@ must be applied before the destroy runs; setting it in the same run as the destr
 holds little more than the bucket, so it would recreate the Cloud Run service, service accounts, roles and (with
 `generate_key`) a new invoker key. Either:
 
-- Empty the bucket (e.g. `gcloud storage rm --recursive 'gs://<bucket>/**'`, where `<bucket>` is the
-  `mcd_agent_storage` output or the bucket named in the error) and run `terraform destroy` again. The command exits
-  with an error if the bucket is already empty ("matched no objects"), which is safe to ignore.
-- Or set `force_destroy_storage = true`, apply it to the bucket only with
-  `terraform apply -target='module.<name>.google_storage_bucket.mcd_agent_store'` (where `<name>` is your module block's
-  name), and run `terraform destroy` again.
+- Empty the bucket (e.g. `gcloud storage rm --recursive 'gs://<bucket>/**'`, where `<bucket>` is the bucket named in
+  the destroy error, also shown by `terraform state show` on the bucket resource) and run `terraform destroy` again.
+  The command exits with an error if the bucket is already empty ("matched no objects"), which is safe to ignore.
+- Or set `force_destroy_storage = true`, apply it to the bucket only with `terraform apply -target='<address>'`, and
+  run `terraform destroy` again. Take `<address>` from
+  `terraform state list | grep google_storage_bucket.mcd_agent_store`; for a top-level module block named `apollo` it is
+  `module.apollo.google_storage_bucket.mcd_agent_store`.
 
 Deleted objects, and the bucket itself, are kept as soft-deleted for the bucket's soft delete retention period (7 days
 by default in GCS, unless your project or organization sets another policy) and are billed for storage until it ends.
