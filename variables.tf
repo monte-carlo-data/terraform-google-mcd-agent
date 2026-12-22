@@ -73,8 +73,9 @@ variable "force_destroy_storage" {
     Whether `terraform destroy` deletes the agent storage bucket even when it still holds objects.
 
     Once the agent has run a collection the bucket holds results, and with 'false' destroy fails on the bucket until
-    you empty it. To uninstall, set this to 'true' and run `terraform apply` before `terraform destroy`: destroy reads
-    the value from the Terraform state, so it must be applied first. This deletes every object in the bucket.
+    you empty it. Destroy reads this value from the Terraform state, so set it to 'true' and apply before running
+    `terraform destroy`. If a destroy already failed, apply it to the bucket only (-target) rather than with a plain
+    apply, which would recreate the resources the destroy removed. See "Uninstalling" in the README.
   EOF
   type        = bool
   default     = false

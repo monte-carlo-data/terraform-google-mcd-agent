@@ -25,8 +25,8 @@ endpoint as documented.
 
 And don't forget to delete any resources when you're done (e.g. `terraform destroy` and revoking the SA locally).
 
-If the agent has collected anything, its storage bucket is not empty and `terraform destroy` fails on it; see the
-Uninstalling section in the module README.
+If the agent has collected anything, its storage bucket is not empty and `terraform destroy` fails on it; see
+[Uninstalling](../../README.md#uninstalling) in the module README.
 
 ## Addendum
 
