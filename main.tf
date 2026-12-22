@@ -107,9 +107,10 @@ resource "google_cloud_run_service_iam_binding" "mcd_agent_service_sa_binding" {
 }
 
 resource "google_storage_bucket" "mcd_agent_store" {
-  name     = local.mcd_agent_store_name
-  location = var.location
-  project  = var.project_id
+  name          = local.mcd_agent_store_name
+  location      = var.location
+  project       = var.project_id
+  force_destroy = var.force_destroy_storage
   lifecycle_rule {
     condition {
       age            = 90

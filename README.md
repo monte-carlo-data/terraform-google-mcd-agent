@@ -60,6 +60,7 @@ destroy.
 | custom_audiences    | List of custom audiences used by the Cloud Run Service for authentication, for example: "https://example.loadbalancer.com". For more information check the [documentation](https://cloud.google.com/run/docs/configuring/custom-audiences).                                                                                                                                                                                   | list(string) | N/A                                  |
 | additional_env_vars | Additional environment variables to set on the agent, as a map of name to value. Advanced/optional; used to enable optional agent features.                                                                                                                                                                                                                                                                                 | map(string)  | {}                                   |
 | deletion_protection | Whether to enable deletion protection for the Cloud Run Service or not.                                                                                                                                                                                                                                                                                                                                                       | bool         | false                                |
+| force_destroy_storage | Whether `terraform destroy` deletes the agent storage bucket even when it still holds objects. Once the agent has collected, the bucket is not empty and destroy fails on it unless this is `true`. Set it and run `terraform apply` before `terraform destroy`; see [Uninstalling](#uninstalling). Deletes every object in the bucket. | bool | false |
 | vpc_access          | [VPC Access](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/cloud_run_v2_service#nested_template_vpc_access) configuration, supports `egress`, `connector` and `network_interfaces` attributes, where `network_interfaces` supports `network` and `subnetwork`. You can find an example in `examples/agent_vpc`.                                                                         | object       | N/A                                  |
 
 ## Outputs
@@ -71,6 +72,20 @@ destroy.
 | mcd_agent_storage     | The GCS bucket for the agent.                                                        |
 | mcd_agent_invoker_sa  | The email of the invoker service account for the agent.                              |
 | mcd_agent_invoker_key | The Key file for Monte Carlo to invoke the agent service. To be used in registering. |
+
+## Uninstalling
+
+The agent writes collection results to its GCS bucket, so once it has collected, the bucket is not empty and
+`terraform destroy` fails on it with "Error trying to delete bucket ... without `force_destroy` set to true" (the other
+resources are already deleted by then). To uninstall:
+
+1. Set `force_destroy_storage = true` on the module and run `terraform apply`. The plan shows only an in-place update
+   of `force_destroy` on the bucket; no bucket settings change. Destroy reads this value from the Terraform state, so
+   setting it in the same run as the destroy has no effect.
+2. Run `terraform destroy`. This deletes the bucket and every object in it.
+
+Alternatively, empty the bucket yourself (e.g. `gcloud storage rm --recursive 'gs://<bucket>/**'`, where `<bucket>` is
+the `mcd_agent_storage` output) and run `terraform destroy` again.
 
 ## Releases and Development
 
