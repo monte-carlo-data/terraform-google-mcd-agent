@@ -68,6 +68,19 @@ variable "deletion_protection" {
   default     = false
 }
 
+variable "force_destroy_storage" {
+  description = <<EOF
+    Whether `terraform destroy` deletes the agent storage bucket even when it still holds objects.
+
+    Once the agent has run a collection the bucket holds results, and with 'false' destroy fails on the bucket until
+    you empty it. Destroy reads this value from the Terraform state, so set it to 'true' and apply before running
+    `terraform destroy`. If a destroy already failed, apply it to the bucket only (-target) rather than with a plain
+    apply, which would recreate the resources the destroy removed. See "Uninstalling" in the README.
+  EOF
+  type        = bool
+  default     = false
+}
+
 variable "vpc_access" {
   description = "VPC Access settings for the CloudRun service. See the example under examples/agent_vpc."
   type = object({
