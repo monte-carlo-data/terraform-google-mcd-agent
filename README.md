@@ -76,12 +76,13 @@ destroy.
 ## Uninstalling
 
 The agent writes collection results to its GCS bucket, so once it has collected, the bucket is not empty and
-`terraform destroy` fails on it with "Error trying to delete bucket ... without `force_destroy` set to true" (the other
+`terraform destroy` fails on it with "Error trying to delete bucket ... without `force_destroy` set to true" (most other
 resources are already deleted by then). To uninstall:
 
-1. Set `force_destroy_storage = true` on the module and run `terraform apply`. The plan shows only an in-place update
-   of `force_destroy` on the bucket; no bucket settings change. Destroy reads this value from the Terraform state, so
-   setting it in the same run as the destroy has no effect.
+1. Set `force_destroy_storage = true` on the module and run `terraform apply`. The plan shows an in-place update of
+   `force_destroy` on the bucket, which changes no bucket settings (plus any other changes already pending in your
+   configuration). Destroy reads this value from the Terraform state, so setting it in the same run as the destroy has
+   no effect.
 2. Run `terraform destroy`. This deletes the bucket and every object in it.
 
 Alternatively, empty the bucket yourself (e.g. `gcloud storage rm --recursive 'gs://<bucket>/**'`, where `<bucket>` is
